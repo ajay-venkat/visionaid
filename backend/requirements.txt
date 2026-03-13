@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+torch
+torchvision
+ultralytics
+opencv-python
+openai
+whisper
+twilio
+pillow
+numpy
+transformers
+python-multipart
