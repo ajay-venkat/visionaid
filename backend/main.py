@@ -17,7 +17,7 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 # 1. Load YOLOv8
 yolo_model = YOLO("yolov8n.pt") 
 
-# 2. Load MiDaS
+# 2. Load MiDaSupdate all
 midas = torch.hub.load("intel-isl/MiDaS", "MiDaS_small")
 midas.to(device)
 midas.eval()
@@ -40,9 +40,14 @@ class FrameData(BaseModel):
 @app.post("/analyze-frame")
 async def analyze_frame(frame: FrameData):
     # Decode image
-    image_bytes = base64.b64decode(frame.image)
-    img_array = np.frombuffer(image_bytes, dtype=np.uint8)
-    cv_img = cv2.imdecode(img_array, cv2.IMREAD_COLOR)
+    try:
+        image_bytes = base64.b64decode(frame.image)
+        img_array = np.frombuffer(image_bytes, dtype=np.uint8)
+        cv_img = cv2.imdecode(img_array, cv2.IMREAD_COLOR)
+        if cv_img is None:
+            return {"error": "Failed to decode image. Invalid image format."}
+    except Exception as e:
+        return {"error": f"Invalid base64 encoding: {str(e)}"}
 
     # 1. Night Mode Detection
     gray_img = cv2.cvtColor(cv_img, cv2.COLOR_BGR2GRAY)
